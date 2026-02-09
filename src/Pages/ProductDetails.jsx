@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from "react-router";
 import { Link } from 'react-router-dom';
 import { useCart } from '../contexts/CartContext.jsx';
-import CommonButton from '../Components/CommonComponents/CommonBotton';
+import { Button } from '@mui/material';
 
 export default function ProductDetails() {
     const { id } = useParams();
@@ -28,7 +28,7 @@ export default function ProductDetails() {
     <div style={{ textAlign: 'center', padding: '20px' }}>
       <h1>Product Details Page</h1>
       <Link to="/products">
-        <CommonButton text="Back to Products" />
+        <Button >Back to Products</Button>
       </Link>
       {product ? (
         <table border="3" style={{ margin: '0 auto', marginTop: '20px' }}>
@@ -52,7 +52,7 @@ export default function ProductDetails() {
               <td>{product.description}</td>
               <td>{product.category}</td>
               <td>
-                <CommonButton text="Add to Cart" onClick={handleAddToCart} />
+                <Button onClick={handleAddToCart}>Add to Cart</Button>
               </td>
             </tr>
           </tbody>

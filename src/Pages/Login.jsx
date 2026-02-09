@@ -1,22 +1,24 @@
-import React, { useState } from "react";
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext.jsx';
-import CommonInput from "../Components/CommonComponents/CommonInput";
-import CommonButton from "../Components/CommonComponents/CommonBotton";
-import '../Components/CommonCSS/Login.css';
+import React, { useRef } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext.jsx";
+import "../Components/CommonCSS/Login.css";
+import TextField from "@mui/material/TextField";
+import Button from "@mui/material/Button";
 
 export default function Login() {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const usernameRef = useRef();
+  const passwordRef = useRef();
   const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const username = usernameRef.current.value;
+    const password = passwordRef.current.value;
     if (login(username, password)) {
-      navigate('/products');
+      navigate("/products");
     } else {
-      alert('Invalid credentials');
+      alert("Invalid credentials");
     }
   };
 
@@ -24,27 +26,30 @@ export default function Login() {
     <div className="login-container">
       <h2 className="login-title">Login</h2>
       <form onSubmit={handleSubmit} className="login-form">
-        <CommonInput
+        <TextField
           label="Username"
           type="text"
           name="username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
+          inputRef={usernameRef}
           placeholder="Enter Username"
+          style={{ marginBottom: "15px", width: "100%" }}
         />
-        <CommonInput
+        <TextField
           label="Password"
           type="password"
           name="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          inputRef={passwordRef}
           placeholder="Enter Password"
+          style={{ marginBottom: "15px", width: "100%" }}
         />
-        <CommonButton className="login-button" type="submit" text="Login"></CommonButton>
+        <Button variant="contained" type="submit" text="Login">
+          Login
+        </Button>
         <div className="login-link">
-          <p>
-            Already have an account? <CommonButton onClick={() => navigate('/register')}>Register</CommonButton>
-          </p>
+          <p>Already have an account?</p>
+          <Button onClick={() => navigate("/register")}>
+            Register
+          </Button>
         </div>
       </form>
     </div>

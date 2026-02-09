@@ -1,43 +1,72 @@
-import React from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "../../contexts/CartContext.jsx";
 import { useSearch } from "../../contexts/SearchContext.jsx";
-import CommonButton from "./CommonBotton";
-import CommonInput from "./CommonInput";
-import "../../Components/CommonCSS/Header.css";
+import { useAuth } from "../../contexts/AuthContext.jsx";
+import { AppBar, Toolbar, Typography, TextField, Button, IconButton, Dialog, DialogTitle, DialogContent, DialogActions } from "@mui/material";
 
 export default function Header() {
   const navigate = useNavigate();
   const { getTotalQuantity } = useCart();
   const { searchText, setSearchText } = useSearch();
+  const { isAuthenticated, logout } = useAuth();
+  const [openDialog, setOpenDialog] = useState(false);
 
-  const handleSearch = (e) => {
-    e.preventDefault();
+  const handleLogoutClick = () => {
+    setOpenDialog(true);
+  };
+
+  const handleConfirmLogout = () => {
+    logout();
+    setOpenDialog(false);
+    navigate("/login");
+  };
+
+  const handleCancelLogout = () => {
+    setOpenDialog(false);
   };
 
   return (
-    <header className="header">
-      <div className="header-content">
-        <h1 className="header-title" onClick={() => navigate("/products")}>
+    <AppBar position="static">
+      <Toolbar>
+        <Typography variant="h6" component="div" sx={{ flexGrow: 1, cursor: 'pointer', display: 'flex', alignItems: 'center' }} onClick={() => navigate("/products")}>
           E-Commerce Store
-        </h1>
-        <form className="search-form" onSubmit={handleSearch}>
-          <input
-            type="text"
-            placeholder="Search products..."
-            value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
-            className="search-input"
-          />
-        </form>
-        <div className="header-cart">
-          <CommonButton
-            text={`🛒 Cart (${getTotalQuantity()})`}
-            onClick={() => navigate("/cart")}
-            className="cart-button"
-          />
-        </div>
-      </div>
-    </header>
+        </Typography>
+        <TextField
+          variant="outlined"
+          placeholder="Search products..."
+          value={searchText}
+          onChange={(e) => setSearchText(e.target.value)}
+          sx={{ mr: 2, backgroundColor: 'white', borderRadius: 1,width: '400px' }}
+        />
+        <Button sx={{ mr: 2, backgroundColor: 'skyblue', borderRadius: 1, color: 'white' }} onClick={() => navigate("/cart")}>
+          Cart ({getTotalQuantity()})
+        </Button>
+        
+        {isAuthenticated ? (
+          <Button variant="outlined" color="inherit" onClick={handleLogoutClick}>
+            Logout
+          </Button>
+        ) : (
+          <Button variant="outlined" color="inherit" onClick={() => navigate("/login")}>
+            Login
+          </Button>
+        )}
+      </Toolbar>
+      <Dialog open={openDialog} onClose={handleCancelLogout}>
+        <DialogTitle>Confirm Logout</DialogTitle>
+        <DialogContent>
+          <Typography>Are you sure you want to logout?</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleCancelLogout} color="primary">
+            No
+          </Button>
+          <Button onClick={handleConfirmLogout} color="primary" autoFocus>
+            Yes
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </AppBar>
   );
 }
